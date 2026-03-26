@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Bebas Neue", sans-serif;
+            font-weight: 400;
+            background-color:  #021d5700;
+        }
+        .container {
+            border: 2px solid black;
+            width: 400px;
+            display: flex;
+            margin: 30px auto;
+            padding: 10px 10px 30px;
+            background-color:  #032a49;
+            flex-direction: column;
+            min-height: 600px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        h1 {
+            background-color:#098cb4e3;
+            width: 100%;
+            text-align: center;
+            margin: 0;
+            border-radius: 5px;
+            border-bottom: 2px solid rgb(99, 187, 214);
+            font-size: 3rem;
+            color: #FFFFFF;
+        }
+        .btn {
+            width: 30%;
+            margin: 10px 30px;
+            font-size: 1.5rem;
+            border-radius: 5px;
+            background-color:  hsl(197, 97%, 46%);
+            border: none;
+            color: #FFFFFF;
+            transition: background-color 0.3s ease;
+        }
+        .btn:hover{
+            background-color: hsl(197, 97%, 56%);
+        }
+        ul {
+            margin: 0;
+            padding: 0;
+        }
+        ul li {
+            background-color: #FFFFFF;
+            min-height: 40px;
+            margin: 10px 0;
+            padding: 10px;
+            list-style: none;
+            border-radius: 5px;
+            font-size: 1.5rem;
+            font-family: Arial, sans-serif;
+        }
+        .displayList {
+            max-height: 450px;
+            overflow-y: auto;
+            background-color: #021f33;
+            border: 2px solid hsla(198, 93%, 60%, 0.596);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        .displayList::-webkit-scrollbar {
+            width: 6px;
+        }
+        .displayList::-webkit-scrollbar-thumb {
+            background: #84848f;
+            border-radius: 10px;
+        }
+        .displayList::-webkit-scrollbar-track{
+            background: transparent;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .modal-content input,
+        .modal-content textarea {
+            padding: 8px;
+            border-radius: 5px;
+            border: none;
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+        }
+        .modal-buttons button {
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            background: #0ea5e9;
+            color: white;
+            cursor: pointer;
+        }
+        #emptyMsg {
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 20px;
+        }
+        #daysContainer label {
+            color: white;
+        }
+        .toggleNotes {
+            margin-top: 5px;
+            font-size: 0.8rem;
+            background: #0ea5e9;
+            border: none;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .notes {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>To Do List</h1>
+         <div><button class="btn" id="addBtn">+</button><button class="btn" id="removeBtn">-</button></div>
+         
+         <div class="modal" id="taskModal">
+            <div class="modal-content">
+                <h2>Add Task</h2>
+                <input type="text" id="titleInput" placeholder="Task Title">
+                 <label style="color: white;">Repeat:</label>
+                    <select id="repeatType">
+                        <option value="none" selected>One-time</option>
+                        <option value="weekly">Every Week</option>
+                    </select>
+                <div id="daysContainer" style="display: none;">
+                    <label><input type="checkbox" value="Mon">Mon</label>
+                    <label><input type="checkbox" value="Tue">Tue</label>
+                    <label><input type="checkbox" value="Wed">Wed</label>
+                    <label><input type="checkbox" value="Thu">Thu</label>
+                    <label><input type="checkbox" value="Fri">Fri</label>
+                    <label><input type="checkbox" value="Sat">Sat</label>
+                    <label><input type="checkbox" value="Sun">Sun</label>
+                </div>
+                <input type="date" id="dateInput" >
+                <input type="time" id="timeInput">
+
+                <textarea id="notesInput" placeholder="Notes (optional)"></textarea>
+                <div class="modal-buttons">
+                    <button id="saveTask">Add</button>
+                    <button id="closeModal">Cancel</button>
+                </div>
+            </div>
+         </div>
+         
+         <div class="displayList">
+            <p id="emptyMsg">No task yet...</p>
+            <ul id="taskList">
+                
+            </ul>
+         </div>
+    </div>
+    <script>
+        const addBtn = document.getElementById("addBtn");
+        const modal = document.getElementById("taskModal");
+        const closeModal = document.getElementById("closeModal");
+        const saveTask = document.getElementById("saveTask");
+
+        const list = document.getElementById("taskList");
+
+        const titleInput = document.getElementById("titleInput");
+        const dateInput = document.getElementById("dateInput");
+        const timeInput = document.getElementById("timeInput");
+        const notesInput = document.getElementById("notesInput");
+
+        let deleteMode = false;
+        
+        addBtn.addEventListener("click", () => {
+            modal.style.display = "flex";
+        });
+
+        closeModal.addEventListener("click", () => {
+            modal.style.display = "none";
+        })
+
+        saveTask.addEventListener("click", () => {
+            const title = titleInput.value;
+            const date = dateInput.value;
+            const time = timeInput.value;
+            const notes = notesInput.value;
+            const repeatType = document.getElementById("repeatType").value;
+
+            if (title.trim() === "") return;
+
+            let scheduleText = "";
+
+            if (repeatType === "none") {
+                if (date) {
+                    scheduleText = `${date} at ${time}`;
+                }
+                else {
+                    scheduleText = `One-time at ${time}`;
+                }
+            }
+
+            if (repeatType === "weekly") {
+                const checkedDays = [...document.querySelectorAll("#daysContainer input:checked")].map(cb => cb.value);
+            
+                if(checkedDays.length === 0) {
+                    alert("Please select at least one day");
+                    return;
+                }    
+                scheduleText = `Every ${checkedDays.join(", ")} at ${time}`;
+            }
+
+            const li = document.createElement("li");
+
+            li.innerHTML = `
+            <strong>${title}</strong><br>
+            <small>${scheduleText}</small><br>
+            ${notes ? `<button class="toggleNotes">Show Notes</button>
+            <small class="notes">${notes}</small>` : ""}
+            <button class="deleteTask" style="display: none;">Delete</button>`;
+
+            list.appendChild(li);
+
+            if (deleteMode) {
+                li.querySelector(".deleteTask").style.display = "inline-block";
+            }
+
+            checkEmpty();
+
+    
+
+            titleInput.value = "";
+            dateInput.value = "";
+            timeInput.value = "";
+            notesInput.value = "";
+
+            
+
+            document.querySelectorAll("#daysContainer input")
+            .forEach(cb => cb.checked = false);
+
+            modal.style.display = "none";
+            dateInput.style.display = "block";
+        });
+
+        const emptyMsg = document.getElementById("emptyMsg");
+
+        function checkEmpty() {
+            if (list.children.length === 0) {
+                emptyMsg.style.display = "block";
+            }
+            else {
+                emptyMsg.style.display = "none";
+            }
+        };
+
+        const repeatType = document.getElementById("repeatType");
+        const daysContainer = document.getElementById("daysContainer");
+
+        repeatType.addEventListener("change", () => {
+            if(repeatType.value === "weekly") {
+                daysContainer.style.display = "block";
+                dateInput.style.display = "none";
+            }
+            else {
+                daysContainer.style.display = "none";
+                dateInput.style.display = "block";
+            }
+        });
+
+        list.addEventListener("click", (e) => {
+            if(e.target.classList.contains("toggleNotes")) {
+                const li = e.target.closest("li");
+                const notesEl = li.querySelector(".notes");
+
+                if(notesEl.style.display === "none" || notesEl.style.display === "") {
+                    notesEl.style.display = "block";
+                    e.target.textContent = "Hide Notes";
+                }
+                else {
+                notesEl.style.display = "none";
+                e.target.textContent = "Show Notes";
+            }
+            }
+
+            if(e.target.classList.contains("deleteTask")) {
+                const li = e.target.closest("li");
+                li.remove();
+                checkEmpty();
+            }
+            
+        });
+
+        const removeBtn = document.getElementById("removeBtn");
+
+        removeBtn.addEventListener("click", () => {
+            deleteMode = !deleteMode;
+
+            const deleteButtons = document.querySelectorAll(".deleteTask");
+            deleteButtons.forEach(btn => {
+                btn.style.display = deleteMode ? "inline-block" : "none";
+            });
+        })
+    </script>
+</body>
+</html>
